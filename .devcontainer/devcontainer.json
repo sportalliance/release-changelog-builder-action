@@ -2,7 +2,7 @@
 // README at: https://github.com/devcontainers/templates/tree/main/src/typescript-node
 {
 	"name": "Node.js & TypeScript",
-	"image": "mcr.microsoft.com/devcontainers/typescript-node:24-bullseye@sha256:147a65f600d906c678cb40b7fa17957b943f49cf3a094c2a1ad56044605f87e8",
+	"image": "mcr.microsoft.com/devcontainers/typescript-node:24-bullseye@sha256:9ff3fbcccb32f9f2a834838f8178eb8739a88cfe86d300d117e023ad067ce0ee",
 	"features": {
 		"ghcr.io/devcontainers/features/node:1": {}
 	},

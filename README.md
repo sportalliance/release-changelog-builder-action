@@ -1,38 +1,99 @@
-<div align="center">
-  :octocat:📄🔖📦
-</div>
-<h1 align="center">
-  release-changelog-builder-action
-</h1>
+<h1 align="center">release-changelog-builder-action</h1>
 
 <p align="center">
-    ... a GitHub action that builds your release notes / changelog fast simple and exactly the way you want.
+    ... a GitHub action that builds your release notes / changelog fast, simple and exactly the way you want.
 </p>
 
-<div align="center">
-  <img src="https://raw.githubusercontent.com/mikepenz/release-changelog-builder-action/develop/.github/images/release_changelog_builder_collapsed.png"/>
-</div>
+<p align="center">
+	<a href="https://github.com/mikepenz/release-changelog-builder-action/actions/workflows/ci.yml"><img src="https://github.com/mikepenz/release-changelog-builder-action/actions/workflows/ci.yml/badge.svg?event=push" alt="CI"></a>
+	<a href="https://github.com/marketplace/actions/release-changelog-builder"><img src="https://img.shields.io/github/v/release/mikepenz/release-changelog-builder-action?label=marketplace&color=8250DF" alt="Marketplace"></a>
+	<a href="https://scorecard.dev/viewer/?uri=github.com/mikepenz/release-changelog-builder-action"><img src="https://api.scorecard.dev/projects/github.com/mikepenz/release-changelog-builder-action/badge" alt="OpenSSF Scorecard"></a>
+	<a href="#fork-license"><img src="https://img.shields.io/badge/license-Apache--2.0-blue" alt="License"></a>
+</p>
 
-<div align="center">
-  <a href="https://github.com/mikepenz/release-changelog-builder-action/actions">
-		<img src="https://github.com/mikepenz/release-changelog-builder-action/workflows/CI/badge.svg"/>
-	</a>
-</div>
-<br />
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/mikepenz/release-changelog-builder-action/develop/.github/images/hero-dark.svg">
+    <img src="https://raw.githubusercontent.com/mikepenz/release-changelog-builder-action/develop/.github/images/hero-light.svg" width="100%" alt="release-changelog-builder-action: a tag range and its merged pull requests are collected, categorised by label, and written into a templated CHANGELOG.md">
+  </picture>
+</p>
+
+<p align="center">
+    <a href="#quickstart-">Quickstart 🛠️</a> &bull;
+    <a href="#configuration">Configuration</a> &bull;
+    <a href="#template-placeholders">Placeholders</a> &bull;
+    <a href="#sample-result-release-notes--changelog">Sample 🖥️</a> &bull;
+    <a href="#reference">Reference 📖</a> &bull;
+    <a href="#fork-license">License 📓</a>
+</p>
+
+| | |
+|---|---|
+| 🏷️ **Categorised by label** | `categories` maps PR labels onto sections — one PR can land in several, or in none |
+| 🧩 **Templated end to end** | `template`, `pr_template` and `commit_template` with `#{{...}}` placeholders |
+| ⚡ **Fast on large repos** | Only the PRs between the two tags are fetched — hundreds of tags stay cheap |
+| 🔀 **PR mode or COMMIT mode** | `mode: "COMMIT"` builds the same changelog for repos that don't use pull requests |
+| 🧪 **Regex where labels end** | `label_extractor` pulls Conventional Commit types straight out of titles |
+| 🌐 **Not only GitHub** | `platform: "gitea"`, parallel releases, pre-release aware tag resolution |
+
+## Quickstart 🛠️
+
+**1.** Build the changelog for the tag that triggered the workflow:
+
+```yml
+- name: Build Changelog
+  id: build_changelog
+  uses: mikepenz/release-changelog-builder-action@v6
+  env:
+    GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+```
+
+**2.** Use the result as the body of the release:
+
+```yml
+- name: Create Release
+  uses: mikepenz/action-gh-release@v3
+  with:
+    body: ${{ steps.build_changelog.outputs.changelog }}
+```
+
+**3.** Shape the output by declaring your own categories — see [Configuration](#configuration):
+
+```yml
+  with:
+    configurationJson: |
+      {
+        "template": "#{{CHANGELOG}}",
+        "categories": [
+          { "title": "## 🚀 Features", "labels": ["feature"] },
+          { "title": "## 🐛 Fixes", "labels": ["fix", "bug"] }
+        ]
+      }
+```
+
+> [!IMPORTANT]
+> When upgrading from v4 to v5, please ensure to read the upgrade warning in the [release notes](https://github.com/mikepenz/release-changelog-builder-action/releases), especially if [regexes](#regex-configuration) are used.
 
 -------
 
-<p align="center">
-    <a href="#whats-included-">What's included 🚀</a> &bull;
-    <a href="#setup">Setup 🛠️</a> &bull;
-    <a href="#full-sample-%EF%B8%8F">Sample 🖥️</a> &bull;
-    <a href="#customization-%EF%B8%8F">Customization 🖍️</a> &bull;
-    <a href="#contribute-">Contribute 🧬</a> &bull;
-    <a href="#local-testing-">Local Testing 🧪</a> &bull;
-    <a href="#license">License 📓</a>
-</p>
+# Reference
 
--------
+| Topic | |
+|---|---|
+| [What's included](#whats-included-) | The short feature list |
+| [Setup](#setup) | Minimal workflow snippet |
+| [Full Sample](#full-sample-️) | Complete tag-triggered release workflow, incl. commit mode |
+| [Action inputs](#action-inputs) | Every input, plus the monorepo configuration |
+| [Action outputs](#action-outputs) | `changelog`, `categorized`, `contributors`, `commits`, … |
+| [Configuration](#configuration) | `configurationJson` vs. `configuration`, and the full default |
+| [Template placeholders](#template-placeholders) | `#{{CHANGELOG}}`, `#{{UNCATEGORIZED}}`, `#{{DAYS_SINCE}}`, … |
+| [PR / Commit placeholders](#pr-template-placeholders) | Per-entry placeholders for `pr_template` and `commit_template` |
+| [Configuration Specification](#configuration-specification) | Every configuration key and its default |
+| [Regex Configuration](#regex-configuration) | `label_extractor`, `transformers`, `tag_resolver` |
+| [Custom placeholders](#custom-placeholders) | Derive your own placeholders with regex |
+| [Gitea support](#gitea-support-) | `platform: "gitea"` |
+| [Token Permission](#token-permission) | GitHub token, fine-grained and classic PATs |
+| [Contribute](#contribute-) / [Local Testing](#local-testing-) | Build, test and debug the action locally |
 
 ### What's included 🚀
 
@@ -124,7 +185,8 @@ jobs:
                 },
                 {
                     "title": "## 📦 Dependencies",
-                    "labels": ["dependencies"]
+                    "labels": ["dependencies"],
+                    "collapsed": true
                 }
               ]
             }
@@ -240,7 +302,8 @@ For **monorepo setups**, you can filter commits by path to generate changelogs o
 | `toTag`                   | Defines until which tag the changelog will consider merged pull requests  (can be a tag or a valid git ref)                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | `path`                    | Allows to specify an alternative sub directory, to use as base                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | `token`                   | Alternative config to specify token. You should prefer `env.GITHUB_TOKEN` instead though                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| `baseUrl`                 | Alternative config to specify base url for GitHub Enterprise authentication. Default value set to `https://api.github.com`                                                                                                                                                                                                                                                                                                                                                                                                  |
+| `baseUrl`                 | Alternative config to specify base url for GitHub Enterprise authentication. Default value set to `https://api.github.com`. For GitHub Enterprise Server use the API url of your instance (e.g. `https://github.example.com/api/v3`), the web url used for the `RELEASE_DIFF` link is derived from it. For `gitea` set this to the web url of your instance (without `/api/v1`), defaulting to `https://gitea.com`                                                                                                                                                                                                                                                                                                                |
+| `homeUrl`                 | Optional web url of the instance, used for links such as the `RELEASE_DIFF`. Defaults to a url derived from `baseUrl` (e.g. `https://github.com` for `https://api.github.com`), set this to override it                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | `includeOpen`             | Enables to also fetch currently open PRs. Default: false                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | `ignorePreReleases`       | Allows to ignore pre-releases for changelog generation (E.g. for 1.0.1... 1.0.0-rc02 <- ignore, 1.0.0 <- pick). Only used if `fromTag` was not specified. Default: false                                                                                                                                                                                                                                                                                                                                                    |
 | `failOnError`             | Defines if the action will result in a build failure if problems occurred. Default: false                                                                                                                                                                                                                                                                                                                                                                                                                                   |
@@ -248,6 +311,7 @@ For **monorepo setups**, you can filter commits by path to generate changelogs o
 | `fetchReviewers`          | Will enable fetching the users/reviewers who approved the PR. Default: false                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | `fetchReleaseInformation` | Will enable fetching additional release information from tags. Default: false                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | `fetchReviews`            | Will enable fetching the reviews on of the PR. Default: false                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| `fetchNewContributors`    | Will enable identifying the contributors whose first PR was merged in this release, exposed via `#{{NEW_CONTRIBUTORS}}` and `outputs.new_contributors`. Does 1 additional API request per 20 PR authors. Only supported for GitHub in `PR` and `HYBRID` mode. Default: false                                                                                                                                                                                                                                                |
 | `mode`                    | Defines the mode used to retrieve the information. Available options: [`PR`, `COMMIT`, `HYBRID`]. Defaults to `PR`. Hybrid mode treats commits like pull requests.  Commit mode is a special configuration for projects which work without PRs. Uses commit messages as changelog. This mode looses access to information only available for PRs. Formerly set as `commitMode: true`, this setting is now deprecated and should be converted to `mode: "COMMIT"`. Note: the commit or hybrid modes are not fully supported. |
 | `offlineMode`             | [EXPERIMENTAL] Enables offline mode which disables API requests to GitHub or Gitea. Only works with commitMode and retrieves tags and diffs from the local repository. Default: false                                                                                                                                                                                                                                                                                                                                       |
 | `exportCache`             | Will enable exporting the fetched PR information to a cache, which can be re-used by later runs. Default: false                                                                                                                                                                                                                                                                                                                                                                                                             |
@@ -282,12 +346,14 @@ A full set list of possible output values for this action.
 | `outputs.categorized_prs`   | Count of PRs which were successfully categorized as part of the action.                                                   |
 | `outputs.open_prs`          | Count of open PRs. Only fetched if `includeOpen` is enabled.                                                              |
 | `outputs.uncategorized_prs` | Count of PRs which were not categorized as part of the action.                                                            |
+| `outputs.ignored_prs`       | Count of PRs which were ignored, as they have a label configured in `ignore_labels`.                                      |
 | `outputs.changed_files`     | Count of changed files in this release.                                                                                   |
 | `outputs.additions`         | Count of code additions in this release (lines).                                                                          |
 | `outputs.deletions`         | Count of code deletions in this release (lines).                                                                          |
 | `outputs.changes`           | Total count of changes in this release (lines).                                                                           |
 | `outputs.commits`           | Count of commits which have been added in this release.                                                                   |
 | `outputs.contributors`      | The contributors of this release. Based on PR authors only.                                                               |
+| `outputs.new_contributors`  | The contributors whose first PR was merged in this release. Requires `fetchNewContributors`.                              |
 | `outputs.categorized`       | The categorized pull requests used to build the changelog as serialized JSON.                                             |
 | `outputs.cache`             | The file pointing to the cache for the current fetched data. Can be provided to another action step.                      |
 
@@ -481,6 +547,8 @@ Table of supported placeholders allowed to be used in the `template` and `empty_
 | `#{{CHANGES}}`             | The count of total changes (lines).                                                                |           |
 | `#{{COMMITS}}`             | The count of commits in this release.                                                              |           |
 | `#{{CONTRIBUTORS}}`        | The contributors of this release. Based on PR Authors only.                                        |           |
+| `#{{EXTERNAL_CONTRIBUTORS}}` | The contributors of this release, without the repository owner (`#{{OWNER}}`). Based on PR Authors only. |           |
+| `#{{NEW_CONTRIBUTORS}}`    | The contributors whose first PR was merged in this release. Requires `fetchNewContributors`.       |           |
 | `#{{CATEGORIZED_COUNT}}`   | The count of PRs which were categorized                                                            |           |
 | `#{{UNCATEGORIZED_COUNT}}` | The count of PRs and changes which were not categorized. No label overlapping with category labels |           |
 | `#{{OPEN_COUNT}}`          | The count of open PRs. Will only be fetched if `includeOpen` is configured.                        |           |
@@ -500,6 +568,8 @@ Table of supported placeholders allowed to be used in the `pr_template` configur
 | `#{{CREATED_AT}}`  | The ISO time, the pull request was created at.                                                     |
 | `#{{MERGED_AT}}`   | The ISO time, the pull request was merged at.                                                      |
 | `#{{MERGE_SHA}}`   | The commit SHA, the pull request was merged with.                                                  |
+| `#{{BRANCH}}`      | The source branch of the pull request.                                                             |
+| `#{{BASE_BRANCH}}` | The target branch of the pull request.                                                             |
 | `#{{AUTHOR}}`      | Author creating and opening the pull request.                                                      |
 | `#{{AUTHOR_NAME}}` | The name of the Author creating and opening the pull request (Can be empty).                       |
 | `#{{LABELS}}`      | The labels associated with this pull request, joined by `,`.                                       |
@@ -558,6 +628,7 @@ Table of supported placeholders allowed to be used in the `commit_template` conf
 |--------------------|----------------------------------------------------------------------------------------------------|
 | `#{{NUMBER}}`      | Always 0.                                                                                          |
 | `#{{TITLE}}`       | The commit summary.                                                                                |
+| `#{{URL}}`         | Url linking to the commit. Empty in `offlineMode`.                                                 |
 | `#{{STATUS}}`      | Always `merged`.                                                                                   |
 | `#{{CREATED_AT}}`  | The ISO time of the commit.                                                                        |
 | `#{{MERGE_SHA}}`   | The commit SHA.                                                                                    |
@@ -574,6 +645,7 @@ Table of descriptions for the `configuration.json` options to configure the resu
 | categories                           | An array of `category` specifications, offering a flexible way to group changes into categories.                                                                                                                                                                                                                                      |
 | category.key                         | Optional key used for the `categorized` json output.                                                                                                                                                                                                                                                                                  |
 | category.title                       | The display name of a category in the changelog.                                                                                                                                                                                                                                                                                      |
+| category.collapsed                   | Wrap the category and its nested categories in a closed `<details>` block. Markdown heading markers in `title` are removed from the summary. Empty categories remain omitted unless `empty_content` is set. Default: `false`.                                                                                                    |
 | category.labels                      | An array of labels, to match pull request labels against. If any PR label matches any category label, the pull request will show up under this category. (See `exhaustive` to change this)                                                                                                                                            |
 | category.exclude_labels              | Similar to `labels`, an array of labels to match PRs against, but if a match occurs the PR is excluded from this category.                                                                                                                                                                                                            |
 | category.exhaustive                  | Will require all labels defined within this category to be present on the matching PR.                                                                                                                                                                                                                                                |
@@ -584,6 +656,8 @@ Table of descriptions for the `configuration.json` options to configure the resu
 | category.rules.flags                 | Defines the regex flags specified for the pattern. Default: `gu`.                                                                                                                                                                                                                                                                     |
 | category.rules.on_property           | The PR property to match against. [Possible values](https://github.com/mikepenz/release-changelog-builder-action/blob/develop/src/configuration.ts#L33-L43).                                                                                                                                                                          |
 | category.mode                        | Defines if this category applies to PRs, commits or both. Allowed values: `PR`, `COMMIT`, `HYBRID`. Default: `HYBRID`.                                                                                                                                                                                                                |
+| category.categories                  | An array of nested `category` specifications. A PR is only matched against the child categories if it matches the parent category. A PR matched by a child category is no longer listed in the parent.                                                                                                                                |
+| category.consume                     | If enabled, a PR matched by this category (or one of its children) is consumed and will not show up in any category after it, including following sibling and top level categories. Default: `false`.                                                                                                                                 |
 | ignore_labels                        | An array of labels, to match pull request labels against. If any PR label overlaps, the pull request will be ignored from the changelog. This takes precedence over category labels                                                                                                                                                   |
 | sort                                 | A `sort` specification, offering the ability to define sort order and property.                                                                                                                                                                                                                                                       |
 | sort.order                           | The sort order. Allowed values: `ASC`, `DESC`                                                                                                                                                                                                                                                                                         |
@@ -721,13 +795,14 @@ Starting with v4.1.0 the action is also compatible with [gitea](https://github.c
 > [!WARNING]  
 > The API from gitea does not allow to retrieve the `diff` via its API, requiring the repo to be checked out
 
-The API for gitea is equal to the one from GitHub, however it requires the `platform` to be specified.
+The API for gitea is equal to the one from GitHub, however it requires the `platform` to be specified. For self-hosted instances also set `baseUrl` to the instance's web url (without `/api/v1`), it is used for API requests and the `RELEASE_DIFF` link. When running on Gitea Actions itself, `${{ github.server_url }}` resolves to that url.
 
 ```yml
 - name: Build Changelog
   uses: https://github.com/mikepenz/release-changelog-builder-action@v6
   with:
     platform: "gitea" # gitea or GitHub, default is GitHub
+    baseUrl: "https://gitea.example.com" # web url of your gitea instance (without /api/v1), default is https://gitea.com
     configuration: "configuration.json"
     token: ${{ secrets.GITEA_TOKEN }}
 ```
@@ -762,7 +837,7 @@ This GitHub action is fully developed in Typescript and can be run locally via `
 
 Doing so is a great way to test the action and/or your custom configurations locally, without the need to push and re-run GitHub actions over and over again.
 
-To run locally, or to access private repositories (GitHub Codespaces has automatic access to public repos with the default token), you will require to provide a valid `GITHUB_TOKEN` with read-only permissions to access the repositories you want to run this action towards. (See more details in [Token Permission](#Token-Permission))
+To run locally, or to access private repositories (GitHub Codespaces has automatic access to public repos with the default token), you will require to provide a valid `GITHUB_TOKEN` with read-only permissions to access the repositories you want to run this action towards. (See more details in [Token Permission](#token-permission))
 
 To test your own configuration and use-case, the project contains a [\_\_tests\_\_/demo/demo.test.ts](https://github.com/mikepenz/release-changelog-builder-action/blob/develop/__tests__/demo/demo.test.ts) file, modify this one to your needs. (e.g., change repo, change token, change settings, ...), and then run it via:
 
@@ -876,7 +951,11 @@ All patches and changes applied to the original source are licensed under the Ap
 ## Sample result release notes / changelog
 
 <div align="center">
-  <a href="https://github.com/mikepenz/release-changelog-builder-action/runs/1270879787"><img src="https://raw.githubusercontent.com/mikepenz/release-changelog-builder-action/develop/.github/images/release_changelog_builder_expanded.png"/></a>
+  <img src="https://raw.githubusercontent.com/mikepenz/release-changelog-builder-action/develop/.github/images/release_changelog_builder_collapsed.png" alt="The action's build log, collapsed"/>
+</div>
+
+<div align="center">
+  <a href="https://github.com/mikepenz/release-changelog-builder-action/runs/1270879787"><img src="https://raw.githubusercontent.com/mikepenz/release-changelog-builder-action/develop/.github/images/release_changelog_builder_expanded.png" alt="The action's build log, expanded, showing the changelog it constructed"/></a>
 </div>
 
 <div align="center">
